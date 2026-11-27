@@ -43,6 +43,7 @@ def build_model_dim(cfg, device, in_dim):
     if c.extra:
         in_dim -= 129    # the 128-d codes + has_pose on the --extra pose path; Swin keeps its own input
     c.clip_num, c.in_dim, c.dropout, c.learn_text = cfg.clip_num, in_dim, cfg.dropout, False
+    c.ablate = getattr(cfg, 'ablate', 'none')    # final M1: no_text_graph drops the text->clip edges, as on RG
     names = pd.read_csv(cfg.action_list)['name'].tolist()
     return MLAVL(in_dim, 256, 8, 1, 3, 6, cfg.dropout, c, names).to(device)
 
@@ -57,6 +58,44 @@ def pairs(rows):
             out.append(dict(key=k, event=d['blue']['event'], margin=d['blue']['score'], b=d['blue'], r=d['red'],
                             source='hand' if d['blue']['source'] == 'hand' else 'auto'))
     return out
+
+
+def feat_ablate(rows, mode, dim=128):
+    """Final M1 (experiments/PLAN_final_1127.md): the RG pose-memory ablations on the breaking code input.
+    Codes are the turn's visual input (vq2_ft: 64 upper | 64 lower, z-scored, so 0 = the mean code).
+      swap:    each turn gets the codes of a turn from another battle (fixed permutation, resampled to its length)
+      shuffle: the turn's clips in a fixed random order (audio keeps its order)
+      upper / lower: keep one body half, set the other to 0
+    Fixed with rng 0, independent of the training seed, as on RG."""
+    if mode == 'none':
+        return rows
+    rng = np.random.default_rng(0)
+    h = dim // 2
+    if mode == 'swap':
+        battle = [(r['competition'], r['battle_id']) for r in rows]
+        perm = rng.permutation(len(rows))
+        for _ in range(100):      # move any turn that drew its own battle to another position
+            bad = [i for i in range(len(rows)) if battle[perm[i]] == battle[i]]
+            if not bad:
+                break
+            for i in bad:
+                j = int(rng.integers(len(rows)))
+                perm[i], perm[j] = perm[j], perm[i]
+        src = [r['v'] for r in rows]
+        for r, j in zip(rows, perm):
+            o = src[j]
+            r['v'] = o[np.linspace(0, len(o) - 1, len(r['v'])).round().astype(int)].copy()
+        return rows
+    for r in rows:
+        v = r['v'].copy()
+        if mode == 'shuffle':
+            v = v[rng.permutation(len(v))]
+        elif mode == 'upper':
+            v[:, h:dim] = 0
+        elif mode == 'lower':
+            v[:, :h] = 0
+        r['v'] = v
+    return rows
 
 
 class PairDataset(Dataset):
@@ -147,6 +186,9 @@ def main(a):
     np.random.seed(a.seed)
     device = torch.device('cuda')
     rows = build_rows(a.target, feat=a.feat)
+    if a.feat_ablate != 'none':
+        assert a.feat in ('vq2_ft', 'vq2', 'vq'), '--feat_ablate is for the code input'
+        rows = feat_ablate(rows, a.feat_ablate)
     if a.no_audio:
         for r in rows:
             r['a'] = np.zeros_like(r['a'])
@@ -158,7 +200,7 @@ def main(a):
     ids = {(c, b, r): {x, y} for c, b, r, x, y in zip(js.competition, js.battle_id, js['round'], js.blue_id, js.red_id)}
     cfg = SimpleNamespace(text_feature=a.text_feature, n_text=a.n_text, clip_num=a.clip_num, dropout=a.dropout,
                           learn_text=False, action_list=a.action_list, init=a.init, pose=False,
-                          extra='pose' if a.feat.startswith('swin_') else '')
+                          extra='pose' if a.feat.startswith('swin_') else '', ablate=a.ablate)
     print(f'{len(P)} rounds, target {a.target}, S = {S:.2f}', flush=True)
     pred = np.full(len(P), np.nan)
     E = sorted({int(e) for e in a.eval_epochs.split(',')} | {a.epochs})
@@ -263,6 +305,9 @@ if __name__ == '__main__':
     p.add_argument('--no_audio', action='store_true', help='zero audio input')
     p.add_argument('--within', default='none', choices=['none', 'only', 'mix'], help='train on differences between rounds of one battle')
     p.add_argument('--inner_val', type=int, default=1, help='select the epoch on a held-out training event')
+    p.add_argument('--feat_ablate', default='none', choices=['none', 'swap', 'shuffle', 'upper', 'lower'],
+                   help='final M1: RG pose-memory ablations on the code input')
+    p.add_argument('--ablate', default='none', choices=['none', 'no_text_graph'], help='final M1: MLAVL text-graph ablation')
     p.add_argument('--athletes', default='all', choices=['all', 'purge', 'size'],
                    help='purge: drop training rounds with a test-fold athlete; size: drop as many random training rounds')
     main(p.parse_args())

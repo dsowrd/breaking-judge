@@ -21,3 +21,22 @@ unchanged; we will check this on skating as well."
   - ablation higher, p < .05: reported as is.
 
 ## M1 · Breaking ablations (added before its runs, see below)
+
+Fixed 2026-11-27, before any M1 run. Code: `ours/train_wdsf_pair.py --feat_ablate {swap,shuffle,upper,lower}` and
+`--ablate no_text_graph` (defaults unchanged); evaluation `tools/battle/ablation_eval.py` (written before the runs).
+
+- Base: the confirmed breaking model, `--feat vq2_ft --target Technique`, seeds 0–2 (`logs/wdsf/vq2_ft_Technique_s{0,1,2}`,
+  ensemble 0.586, 637 rounds). Same 5 event folds (`ours/wdsf/folds.json`), same inner-validation epoch choice.
+- Ablations, 3 seeds each, same settings (as the RG pose-memory ablations):
+  - `swap`: each turn gets the codes of a turn from another battle (fixed permutation, rng 0, resampled to its length)
+  - `shuffle`: the turn's clips in a fixed random order (codes only; audio keeps its order)
+  - `upper` / `lower`: one body half kept, the other set to the mean code (0 after z-scoring)
+  - `no_text_graph`: MLAVL text→clip edges removed (same flag as RG)
+  - `no_audio`: already run (fifth addendum, `logs/wdsf/na_vq2_ft_Technique_s*`), reported in the same table
+- Check, not a test: base seed 0 rerun on the current code (`m1_base_Technique_s0`) should match the stored seed 0.
+- Primary test (one): base − swap > 0, paired battle bootstrap of round accuracy on the same rounds, 3-seed
+  ensembles, one-sided p < .05. Reading: pass → the breaking gain needs the athlete's own motion, as on RG.
+  Fail → we cannot say the model uses the athlete's motion rather than turn-level statistics shared across athletes.
+- Secondary (5: shuffle, upper, lower, no_text_graph, no_audio): base − ablation with 95% CI and two-sided p,
+  uncorrected and Bonferroni (.01). Readings follow the RG table's questions; a p ≥ .05 is "no measurable effect".
+- Secondary scores (Execution) only if time remains, reported as exploratory.
