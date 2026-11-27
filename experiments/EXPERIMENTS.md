@@ -1382,3 +1382,25 @@ Main test **FAILS** (no power): identity reliance = accuracy(size-matched random
 Main reliance(Swin) - reliance(codes) **+.016 [-.051, +.083], p = .32**. Purge codes - Swin +.019 [-.032, +.068] p = .25. Rule .523; none of the four is above it (p vs rule .27-.60).
 Training rounds fall from 477-566 to 127-290 per fold. **Reading.** The direction matches the eighth addendum (Swin leans more on who the dancer is), but cutting training to 25-55% already brings both models down to the rule
 (codes .586 → .542 with random drop), so this design cannot separate the two. The identity reading stays exploratory. Side result: accuracy depends strongly on the amount of training data, so more labelled battles are the most direct lever.
+
+## Final (M1, M2) — plan `experiments/PLAN_final_1127.md`
+
+### M1 · Breaking ablations (`scripts/final_m1_breaking_ablate.sh`, `tools/battle/ablation_eval.py`, commit 1a780e2, 16 runs, GPUs 0/1/3, 2026-11-27 14:31–16:18)
+Base `vq2_ft` Technique, 3-seed ensembles, same 637 rounds, paired battle bootstrap (5000). Base seeds .584 / .554 / .567, ensemble .586; rule .523.
+
+| ablation | ensemble acc (seeds) | base − ablation [95% CI] | p one-sided | p two-sided |
+| --- | --- | --- | --- | --- |
+| swap (another battle's codes) — **primary** | .559 (.560 .542 .545) | +.027 [−.026, +.079] | **.168** | .336 |
+| shuffle (clip order) | .581 (.582 .554 .565) | +.005 [−.027, +.036] | .396 | .792 |
+| upper (lower half → mean code) | .548 (.554 .535 .531) | +.038 [+.002, +.073] | .020 | .041 |
+| lower (upper half → mean code) | .578 (.568 .560 .587) | +.008 [−.027, +.044] | .335 | .670 |
+| no_text_graph | .560 (.560 .567 .560) | +.025 [−.002, +.052] | .035 | .070 |
+| no_audio (fifth addendum runs) | .575 (.592 .575 .557) | +.011 [−.027, +.049] | .296 | .592 |
+
+**Primary test FAILS** (p one-sided .168 ≥ .05). Pre-registered reading: we cannot say the breaking model uses the athlete's own
+motion rather than turn-level statistics shared across athletes (unlike RG, where swap was the one significant ablation, p .005).
+Secondary: none passes Bonferroni (.01). Uncorrected, `upper` (only the upper body kept) is lower by .038, p .041 — exploratory
+hint that lower-body codes (footwork, power moves) carry the Technique signal. Every ablation is still at or above the rule (.548–.581 vs .523);
+all differences are within the seed spread of the base (.554–.584).
+Check (not a test): base seed 0 rerun on the current code: accuracy .582 vs stored .584 (1 round of 637), max |pred diff| 2.09 →
+the defaults are unchanged but training is not bitwise reproducible on shared GPUs; seed-to-seed noise is of the same size as the ablation effects.
