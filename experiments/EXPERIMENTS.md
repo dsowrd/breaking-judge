@@ -1418,3 +1418,15 @@ Paper settings, best test ρ / best test MSE over epochs, vs the Fis-V reproduct
 **Exploratory (not pre-registered):** the no_audio drop is all in TES: lower in every seed (−.046, −.071, −.047; paired t over 3, p ≈ .02),
 PCS unchanged (−.003). TES MSE also rises 20.77 → 23.13. A possible reading for the talk, labelled as a hint only: music helps the technical score
 on skating, where the jumps and spins are timed to the music, but the 6-pair test fixed in advance does not show it.
+
+### Corrections and exploratory comparisons from the final-deck audit (2026-11-28, results-auditor, no new training)
+- **Correction to Phase 5c ("~4M parameters", L554):** counted with `ours/train_wdsf_pair.build_model_dim` on CPU, trainable parameters are
+  6,987,155 for the Swin-input breaking MLAVL (in_dim 1024, same as RG/Fis-V) and 6,355,091 for the pose-code model (in_dim 129).
+  Training rounds per fold in that setting are 477–566 (ninth addendum), not ~600. The over-fitting reading is unchanged.
+- Exploratory paired comparisons, Technique, 3-seed ensembles, 637 rounds, battle bootstrap 5000 (not pre-registered):
+  pose-code MLAVL − Swin MLAVL +.044 [−.011, +.098], p .12; pose-code MLAVL − linear Swin+AST −.011 [−.061, +.040], p .68;
+  − linear Swin −.006 [−.062, +.050], p .84. On these rounds linear Swin+AST .597, linear Swin .592 (benchmark table, 640 rounds: .595 / .591).
+- Same 415 rounds as the dancer-strength baseline: strength .663, pose-code MLAVL .574 [.521, .625], rule .549; strength − model +.089 [+.015, +.164];
+  model vs rule p .27 on this subset.
+- Vocabulary: all confirmed breaking runs (`vq2_ft_*`, `m1_*`, `na_vq2_ft_*`) used `ours/vocab/action-label_BREAKING_draft0.csv`
+  (code default since 4ba5075), not the final list `action-label_BREAKING.csv` (different wording in all 90 rows, 36 moves each).
