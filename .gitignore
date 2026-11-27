@@ -49,3 +49,6 @@ presentations/
 slides/*/assets/clips/
 slides/*/data/
 *.pptx
+
+# ---- harness scratch (final-presentation) ----
+_workspace/

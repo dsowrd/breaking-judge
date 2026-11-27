@@ -116,7 +116,7 @@
   CUDA_VISIBLE_DEVICES=0 python main.py ... # 0, 1, 3 중 하나. 절대 2 포함 금지
   ```
 
-- GPU 배분: **2026-10-16 정현도 결정: GPU 0만 쓴다.** 실험 하나가 VRAM 1–2GB라 seed 여러 개도 GPU 0 한 장에 함께 올린다. GPU 1, 3은 다시 허락받기 전까지 쓰지 않는다
+- GPU 배분: ~~2026-10-16 정현도 결정: GPU 0만 쓴다.~~ **2026-11-27 정현도: 기말 준비에 GPU 0, 1, 3 사용 허락.** 실험 하나가 VRAM 1–3GB라 여러 개를 한 GPU에 함께 올려도 된다. GPU 2는 계속 금지
 - 연구실 규칙:
   - 장시간 작업 전 Teams › IRL CBNU › General › **Schedule Server Usage** 탭에 예약한다. 예약은 사람이 하므로 필요하면 요청할 것.
   - 환경은 **Conda 또는 Docker만** 쓴다(venv 금지).
@@ -443,3 +443,16 @@ MLAVL BibTeX (공식 README에서 그대로 가져옴):
 **BRACE**: GitHub release `af_v1.0`에 `dataset.zip`(keypoint 132MiB), `manual_keypoints.zip`(17MiB), `audio_features.zip`(1.17GiB). 저장소 `annotations/`에 `segments.csv`, `sequences.csv`, `sequences_{train,test}.csv`, `audio_beats.json`, `shot_boundaries.json`, `videos_info.csv`(81개 유튜브 URL, 1080p 29.97fps; 연도별 2011:8, 2013:15, 2014:14, 2017:15, 2018:15, 2020:14). 다운로드 스크립트는 없고 `yt-dlp`로 직접 받는다(약 10–20GB 추정, HDD)
 
 **Red Bull BC One 승자 라벨**: 위키백과 "Red Bull BC One" 한 페이지에 6개 연도 대진표 전부 있음 (https://en.wikipedia.org/wiki/Red_Bull_BC_One, wikitext는 `action=raw`로 받아 `Round16`/`bracket`/`Round8` 템플릿을 파싱). 챔피언: 2011 Roxrite, 2013 Hong 10, 2014 Menno, 2017 Menno, 2018 Lil Zoo / B-girl Ami, 2020 Shigekix / B-girl Kastet. BRACE 유튜브 제목에 두 댄서와 라운드가 들어 있어 영상 단위로 교차 확인 가능. redbull.com 리캡으로 2차 검증
+
+---
+
+## 하네스: 기말발표 준비
+
+**목표:** 중간발표 약속 대비 실험을 12/1 오전 제출까지 끝내고, 결과표·고찰·덱·대본으로 정리한다.
+
+**호출 조건:** 기말발표 준비, 기말 실험 계획·실행, 결과표·고찰·덱 작업을 요청받으면 `final-presentation` 스킬을 사용한다. 단순 질문(지표 의미 등)에는 직접 답한다. 진행 현황 페이지: https://claude.ai/artifact/7wcz191k9T183RZRZzcLVE
+
+**변경 이력:**
+| 날짜 | 변경 내용 | 대상 | 사유 |
+| --- | --- | --- | --- |
+| 2026-11-27 | Harness v2로 처음 구성 (에이전트 3, 스킬 4) + 진행 현황 페이지 | 전체 | 기말발표 준비 |
