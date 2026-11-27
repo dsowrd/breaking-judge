@@ -1404,3 +1404,17 @@ hint that lower-body codes (footwork, power moves) carry the Technique signal. E
 all differences are within the seed spread of the base (.554–.584).
 Check (not a test): base seed 0 rerun on the current code: accuracy .582 vs stored .584 (1 round of 637), max |pred diff| 2.09 →
 the defaults are unchanged but training is not bitwise reproducible on shared GPUs; seed-to-seed noise is of the same size as the ablation effects.
+
+### M2 · Fis-V ablations (`scripts/final_m2_fisv_ablate.sh`, commit 69ee3bf, 12 runs, GPUs 0/1/3 four per GPU, 2026-11-27 14:25–22:11, 7.2–7.8 h per run with M1 alongside, max RSS 1.7–2.1 GB)
+Paper settings, best test ρ / best test MSE over epochs, vs the Fis-V reproduction with the same seeds (avg ρ 0.788, MSE 14.35).
+
+| | TES ρ (s0 s1 s2) | PCS ρ (s0 s1 s2) | avg ρ | avg MSE (TES / PCS) | ρ diff vs reproduction, paired t (6 pairs) |
+| --- | --- | --- | --- | --- | --- |
+| reproduction | .723 .736 .711 → .723 | .852 .847 .858 → .852 | .788 | 14.35 (20.77 / 7.93) | — |
+| no_audio | .677 .665 .664 → .669 | .837 .851 .860 → .849 | .759 | 15.45 (23.13 / 7.76) | −.029 ± .030, t −2.32, **p .068** (MSE p .16) |
+| no_text_graph | .726 .703 .689 → .706 | .857 .854 .847 → .853 | .779 | 14.04 (20.50 / 7.58) | −.009 ± .016, t −1.27, **p .26** (MSE p .22) |
+
+**Pre-registered reading:** both p ≥ .05 (Bonferroni .025 too) → "no measurable effect on Fis-V either", as on RG.
+**Exploratory (not pre-registered):** the no_audio drop is all in TES: lower in every seed (−.046, −.071, −.047; paired t over 3, p ≈ .02),
+PCS unchanged (−.003). TES MSE also rises 20.77 → 23.13. A possible reading for the talk, labelled as a hint only: music helps the technical score
+on skating, where the jumps and spins are timed to the music, but the 6-pair test fixed in advance does not show it.
