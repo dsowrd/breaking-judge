@@ -461,30 +461,32 @@ foot(s, 'RG: paired t over 12 runs (4 apparatus × 3 seeds), Δ from unrounded m
 
 # ================================================================ 7. limits & next
 s = S[6]; clear(s); title(s, 'Limits & Next')
-lead(s, 'Strong simple baselines, little data, hard power-move pose; next: opponent-aware scoring and a benchmark', size=16.5)
-panel(s, 0.44, 1.5, 7.6, 4.55, LIGHT)
-bullets(s, 0.5, 1.52, 7.5, 4.5, [
+lead(s, 'Technique is learnable from pose, the artistic criteria are not yet; next: opponent-aware scoring and a benchmark', size=16.5)
+panel(s, 0.44, 1.5, 7.6, 3.95, LIGHT)
+bullets(s, 0.5, 1.52, 7.5, 3.9, [
     ('h', 'Limits'),
     ('s', 'Simple baselines are strong: linear Swin (0.591) and Swin + AST (0.595) are as high as our MLAVL (0.586), no significant difference'),
     ('s', 'Dancer strength (0.661, n 416, outside the video) is higher than every video model; vs ours on the same 415 rounds +0.089 [exploratory]'),
     ('s', 'Data: training on 25–55% of rounds drops 0.586 → 0.542 [exploratory]; this channel adds at most ~10% more'),
     ('s', 'Pose on power moves: 11/20 frames seriously wrong (toprock 0/11) [exploratory, one expert]; fine-tuning helps on BRACE but is untested on WDSF'),
-    ('s', 'Swin + pose codes together fail on breaking (0.540, p = .31), though they helped RG (+0.024); on rounds of two unseen dancers: pose 0.600 vs Swin 0.451 [exploratory, n = 50]'),
-    ('s', "Vocabulary, Originality, Musicality: not above the rule; judges' within-battle agreement on Originality is 0.50"),
-], hsz=18, ssz=14.5, space=450)
+    ('s', 'Swin + pose codes together fail on breaking (0.540, p = .31), though they helped RG (+0.024)'),
+], hsz=17, ssz=14, space=380)
 pf = s.shapes.add_picture('assets/clips/wdsf_p7_fail.jpg', Inches(8.25), Inches(1.5), Inches(4.64), Inches(1.305))
 textbox(s, 8.25, 2.82, 4.64, 0.45, "Power-move frame graded 'structure' wrong (H. Jung): off-the-shelf (left) vs fine-tuned (right), one example",
         size=10, color=GRAY)
-panel(s, 8.25, 3.3, 4.64, 2.75, OURS_FILL)
-bullets(s, 8.3, 3.32, 4.55, 2.7, [
+panel(s, 8.25, 3.3, 4.64, 2.15, OURS_FILL)
+bullets(s, 8.3, 3.32, 4.55, 2.1, [
     ('h', 'Next'),
     ('s', 'Opponent conditioning (Duolando-style cross-attention): judges compare, so should the model'),
-    ('s', 'Bradley–Terry ranking of dancers (turn scores have no anchor across battles)'),
-    ('s', "Benchmark: rule, strength, judges, audio-only and linear baselines next to every model "
-          '(course feedback, paraphrased)'),
-], hsz=17, ssz=14, space=450)
-foot(s, '415 rounds: 0.663 vs 0.574, rule 0.549 · Duolando: Siyao et al., ICLR 2024 · '
-        'power-move severity: H. Jung, 63 frames, levels defined after grading · Thank you', y=6.2)
+    ('s', 'Bradley–Terry ranking of dancers (no anchor across battles)'),
+    ('s', 'Benchmark: rule, strength, judges, audio-only, linear next to every model (course feedback, paraphrased)'),
+], hsz=16, ssz=13, space=300)
+bar2(s, 5.55, 'Conclusion',
+     'Technique (0.586) and Execution (0.565) beat the rule; Vocabulary, Originality and Musicality do not, and judges agree on '
+     'Originality only 0.50 within a battle. Skating and RG declare their program in advance; breaking is improvised and judged '
+     'against the opponent, which we think makes it harder [interpretation, not tested]', h=0.8, size=13)
+foot(s, '415 rounds: 0.663 vs 0.574, rule 0.549 · unseen-dancer rounds: pose 0.600 vs Swin 0.451, n = 50 · Duolando: Siyao et al., '
+        'ICLR 2024 · power-move severity: H. Jung, 63 frames, levels defined after grading · Thank you', y=6.42, size=9)
 
 # speaker notes stay empty (the script is a separate document)
 for sl in prs.slides:
