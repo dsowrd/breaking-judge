@@ -152,7 +152,8 @@ def videos(s, specs):
 
 
 def lead(s, text, size=18):
-    textbox(s, 0.44, 0.98, 12.7, 0.5, text, size=size, color=NAVY, bold=True)
+    """message line in the template's own style: a ❑ heading (as on the paper-review slides), not a separate banner"""
+    bullets(s, 0.44, 0.92, 12.6, 0.5, [('h', text)], hsz=min(size, 17), ssz=14)
 
 
 def foot(s, text, size=10, y=6.45, h=0.5):
@@ -214,7 +215,7 @@ def table(s, x, y, w, rows, widths, row_h=0.3, size=12, aligns=None, row_style=N
                     r.font.bold = o.get('b', cs.get('bold', rs.get('bold', False)))
                     r.font.italic = o.get('i', rs.get('italic', False))
                     r.font.color.rgb = RGBColor.from_string(o.get('c', cs.get('color', rs.get('color', DARK))))
-            fill = NAVY if i == 0 else cs.get('fill', rs.get('fill', 'FFFFFF' if i % 2 else 'F4F7FA'))
+            fill = NAVY if i == 0 else cs.get('fill', rs.get('fill', 'FFFFFF'))
             cell.fill.solid(); cell.fill.fore_color.rgb = RGBColor.from_string(fill)
             if cs.get('border'):
                 _border(cell, cs['border'])
@@ -281,13 +282,13 @@ rows = [['', 'RG avg ρ', 'RG MSE', 'Fis-V avg ρ', 'TES ρ', 'PCS ρ', 'Fis-V M
         ['MLAVL (our reproduction)', '0.775', '5.10', '0.788', '0.723', '0.852', '14.35']]
 table(s, 0.44, 4.4, 7.55, rows, [2.45, 0.95, 0.85, 1.0, 0.8, 0.8, 0.95], row_h=0.38, size=13,
       aligns=['l'] + ['c'] * 6, row_style={1: dict(color=PAPER_TXT), 2: dict(bold=True, color=NAVY)})
-textbox(s, 8.25, 1.5, 4.9, 0.4, 'What we know about the gap', size=16, color=NAVY, bold=True)
+panel(s, 8.25, 1.5, 4.64, 4.0, LIGHT)
 causes = [('Same inputs', 'Same public features (PAMFN) as the authors → not the cause'),
           ('Not regularisation', '96 regularisation runs (dropout, weight decay, input dropout, clip masking): none improved on the reproduction'),
           ('Param count ≠ paper', 'Released code: 6.99M trainable params vs 3.82M in the paper (counting rule unknown)'),
           ('Reporting', 'Paper does not state #runs or selection rule; our best single run Ribbon 0.842 (paper 0.866)')]
-for k, (h_, a_) in enumerate(causes):
-    box(s, 8.25, 1.95 + k * 0.92, 4.9, 0.84, [h_, (a_, {'size': 12, 'b': False, 'c': BLUE})], align='l', size=12.5)
+bullets(s, 8.3, 1.52, 4.55, 3.95, [('h', 'What we know about the gap')] +
+        [('s', [(h_ + ': ', {'b': True}), (a_, {})]) for h_, a_ in causes], hsz=16, ssz=12.5, space=500)
 bar2(s, 5.72, 'Comparison', 'Baseline from here on: our reproduction (RG 0.775 · Fis-V 0.788)')
 foot(s, 'Fisher-z means: RG 0.776, Fis-V 0.797 · RG: 4 apparatus, 200/50 videos each · Fis-V: 400/100 · '
         'paper: Xu et al., CVPR 2025')
@@ -301,7 +302,7 @@ textbox(s, 2.45, 1.5, 1.9, 0.26, [('BLUE turn', {'c': '2F6EBA', 'b': True}), (' 
 textbox(s, 0.44, 2.86, 3.91, 0.3, [('This round: ', {'b': True}), ('7/7 judges → BLUE · Technique +4.2 · ours: BLUE ✓', {})],
         size=10, color=NAVY)
 panel(s, 0.44, 3.18, 3.91, 2.38, LIGHT)
-textbox(s, 0.5, 3.2, 3.8, 0.3, 'A panel of 5–9 judges, per criterion:', size=12, color=NAVY, bold=True)
+bullets(s, 0.47, 3.17, 3.85, 0.35, [('h', 'A panel of 5–9 judges, per criterion')], hsz=12.5)
 crit = ['Technique', 'Vocabulary', 'Originality', 'Execution', 'Musicality']
 knobs = [0.66, 0.42, 0.55, 0.62, 0.35]
 for k, (c_, kn) in enumerate(zip(crit, knobs)):
@@ -324,8 +325,8 @@ rows = [['', 'MLAVL (paper)', 'Breaking (ours)'],
         ['Reference', '—', 'rule “BLUE (second dancer) wins”: 0.523 (Technique)']]
 cs = {}
 for i in range(1, 6):
-    cs[(i, 1)] = dict(color=PAPER_TXT, fill='F2F2F2')
-    cs[(i, 2)] = dict(color=OURS_TXT, fill=OURS_FILL if i % 2 else 'E6F4E9')
+    cs[(i, 1)] = dict(color=PAPER_TXT)
+    cs[(i, 2)] = dict(color=NAVY)
     cs[(i, 0)] = dict(bold=True, color=NAVY)
 table(s, 4.65, 1.62, 8.24, rows, [1.15, 2.3, 4.1], row_h=0.57, size=13.5, aligns=['l', 'l', 'l'], cell_style=cs)
 bar2(s, 5.72, 'Why switch', 'Paper formulation (one turn → its score): 0.510–0.535 round accuracy, below the rule (0.544, total, 751 rounds)',
@@ -350,29 +351,31 @@ for k, ((h_, l_, kind), w_) in enumerate(zip(steps, ws)):
     if kind == 'p':
         lines = [h_, ('original authors (Xu et al.)', {'size': 11, 'b': False, 'c': 'F2F2F2'}),
                  (l_, {'size': 11.5, 'b': False, 'c': 'FFFFFF'}), ('RED and BLUE turns, shared weights', {'size': 11, 'b': True, 'c': 'FFFFFF'})]
-        box(s, x, 1.65, w_, 2.0, lines, fill='8C959F', color='FFFFFF', size=15)
+        box(s, x, 1.65, w_, 2.0, lines, fill=NAVY, color='FFFFFF', size=15)
     elif kind == 'b':
-        lines = [(h_, {'size': 13}), ('', {'size': 4})] + [(l_, {'size': 11.5, 'b': False, 'c': BAIL_TXT})]
-        box(s, x, 1.65, w_, 2.0, lines, fill=BAIL_FILL, line=BAIL_LINE, color=BAIL_TXT, size=13)
+        lines = [(h_, {'size': 13}), ('', {'size': 4})] + [(l_, {'size': 11.5, 'b': False, 'c': BLUE})]
+        box(s, x, 1.65, w_, 2.0, lines, fill=LIGHT, color=NAVY, size=13)
     elif kind == 'o':
-        lines = [(h_, {'size': 13}), ('', {'size': 4})] + ([(l_, {'size': 11.5, 'b': False, 'c': OURS_TXT})] if l_ else [])
-        box(s, x, 1.65, w_, 2.0, lines, fill=OURS_FILL, line=OURS_LINE, color=OURS_TXT, size=13)
+        lines = [(h_, {'size': 13}), ('', {'size': 4})] + ([(l_, {'size': 11.5, 'b': False, 'c': BLUE})] if l_ else [])
+        box(s, x, 1.65, w_, 2.0, lines, fill=LIGHT, color=NAVY, size=13)
     else:
         box(s, x, 1.65, w_, 2.0, [h_.split(' ', 1)[0], (h_.split(' ', 1)[1], {'size': 13, 'b': True})],
-            fill='FFFFFF', line='9AA5B1', dash=True, size=11)
+            fill='FFFFFF', line='9AA5B1', size=11)
     if k < len(steps) - 1:
         arr(s, x + w_ + 0.02, 2.5, w=gap - 0.04, h=0.3)
     x += w_ + gap
 # pose comparison clip (replaces the pairwise mini diagram; the pipeline already shows the shared-weight pair)
-textbox(s, 0.44, 3.8, 7.8, 0.3, [('Power move, same frames: ', {'b': True}),
-        ('off-the-shelf (left) vs fine-tuned on BRACE (right) · WDSF example, not measured', {})], size=11.5, color=NAVY)
+textbox(s, 0.44, 3.8, 6.1, 0.3, [('Same power move: ', {'b': True}),
+        ('off-the-shelf (left) vs BRACE fine-tuned (right) · WDSF example, not measured', {})], size=10, color=NAVY)
 videos(s, [('wdsf_p4_compare', 0.44, 4.12, 5.87, 1.65)])
-# legend
-panel(s, 8.45, 3.88, 4.44, 1.62, LIGHT)
-legend_chip(s, 8.6, 3.96, '8C959F', 'grey = MLAVL (Xu et al., CVPR 2025)')
-legend_chip(s, 8.6, 4.33, OURS_FILL, 'green = ours', line=OURS_LINE)
-legend_chip(s, 8.6, 4.7, BAIL_FILL, 'yellow = codebook design: Bailando (Siyao et al., CVPR 2022)', line=BAIL_LINE)
-legend_chip(s, 8.6, 5.12, 'FFFFFF', 'dashed = input data', line='9AA5B1', dash=True)
+# who did what (replaces the colour legend)
+panel(s, 6.6, 3.8, 6.29, 1.97, LIGHT)
+bullets(s, 6.65, 3.82, 6.2, 1.93, [
+    ('h', 'Who did what'),
+    ('s', [('MLAVL', {'b': True}), (' (S²CE · MAG² · AVCF · DPG): Xu et al., CVPR 2025, unchanged', {})]),
+    ('s', [('Upper / lower codebook', {'b': True}), (': Bailando design (Siyao et al., CVPR 2022)', {})]),
+    ('s', [('Ours', {'b': True}), (': turn detector, YOLO fine-tune, 36 move prompts, pairwise output', {})]),
+], hsz=14, ssz=12, space=250)
 bar2(s, 5.86, 'Why pose',
      'With Video Swin input, MLAVL (~7M params, ~480–570 training rounds per fold) likely over-fits (last-epoch runs) '
      '[exploratory]; inner-validation runs: 37–41% on rounds of unseen dancers (n 51) → likely relied on who the dancer is '
@@ -383,9 +386,9 @@ foot(s, 'Loss: 10·MSE on the margin + MLAVL triplet / CE terms · BRACE: Moltis
 # ================================================================ 5. main results + benchmark
 s = S[4]; clear(s); title(s, 'Main Results & Benchmark')
 lead(s, 'With pose codes, MLAVL is level with linear baselines and above the rule; dancer strength is higher still', size=16.5)
-textbox(s, 0.44, 1.5, 5.6, 0.3, 'MLAVL + pose codes, Technique, 3-seed ensemble, pre-registered', size=12.5, color=NAVY, bold=True)
+bullets(s, 0.4, 1.45, 5.7, 0.35, [('h', 'MLAVL + pose codes, Technique, 3-seed ensemble, pre-registered')], hsz=12.5)
 chart(s, 0.44, 1.75, 5.6, 1.95, ['Cross-validation', '2022 holdout', 'Chengdu 2026 youth'],
-      [('MLAVL + pose codes (ours)', (0.586, 0.667, 0.679), OURS_LINE),
+      [('MLAVL + pose codes (ours)', (0.586, 0.667, 0.679), BLUE),
        ('Rule: BLUE wins', (0.523, 0.523, 0.462), PAPER_FILL)],
       0.40, 0.75, '', unit=0.1, fmt='0.000', lsz=11)
 rows = [['Pre-registered test', 'Acc. [95% CI]', 'Rule', 'p', 'Rounds'],
@@ -393,7 +396,7 @@ rows = [['Pre-registered test', 'Acc. [95% CI]', 'Rule', 'p', 'Rounds'],
         ['2022 holdout', '0.667 [0.579, 0.750]', '0.523', '.029', '111'],
         ['Chengdu 2026 youth holdout', '0.679 [0.605, 0.756]', '0.462', '.002', '78']]
 table(s, 0.44, 3.75, 5.6, rows, [2.1, 1.65, 0.6, 0.55, 0.7], row_h=0.3, size=11, aligns=['l', 'c', 'c', 'c', 'c'],
-      cell_style={(i, 1): dict(color=OURS_TXT, bold=True) for i in (1, 2, 3)})
+      cell_style={(i, 1): dict(color=NAVY, bold=True) for i in (1, 2, 3)})
 textbox(s, 0.44, 5.0, 5.6, 0.5, 'Execution: 0.565 vs rule 0.493, p = .007 · Vocabulary, Originality, Musicality: not above the rule',
         size=10.5, color=GRAY)
 rows = [['Technique', 'Round acc.', 'Within battle'],
