@@ -331,9 +331,11 @@ for i in range(1, 6):
 table(s, 4.65, 1.62, 8.24, rows, [1.15, 2.3, 4.1], row_h=0.57, size=13.5, aligns=['l', 'l', 'l'], cell_style=cs)
 bar2(s, 5.72, 'Why switch', 'Paper formulation (one turn → its score): 0.510–0.535 round accuracy, below the rule (0.544, total, 751 rounds)',
      size=14)
-foot(s, 'WDSF official results (5-criteria system, 2023–) + @breakingforgold videos: 270 battles, 652 rounds · '
-        'RED dances first in 48/48 hand-labelled rounds · 5 event-grouped folds, 95% CI by battle bootstrap · '
-        'clips: Brisbane 2026 quarter-final, M17 vs Hiro10, round 2 (research use)')
+foot(s, 'WDSF official results (5-criteria system, 2023–) + @breakingforgold videos: 270 battles, 652 rounds; 640 used '
+        '(5 without detected turns, 6 with a turn under 8 clips, 1 tie) · Why switch: total score, 751 rounds = these 640 + '
+        '111 rounds of 2022 events (6-criteria system); the BLUE rule is 0.523 on Technique, 0.544 on the total · '
+        'RED dances first in 48/48 hand-labelled rounds · 5 event-grouped folds · clips: Brisbane 2026 QF, M17 vs Hiro10, '
+        'round 2 (research use)', size=9, y=6.36, h=0.62)
 
 # ================================================================ 4. method
 s = S[3]; clear(s); title(s, 'Method')
@@ -414,11 +416,12 @@ rst = {6: dict(color=PAPER_TXT), 7: dict(fill=OURS_FILL, color=OURS_TXT, bold=Tr
 table(s, 6.3, 1.5, 6.59, rows, [4.1, 1.45, 1.1], row_h=0.405, size=12.5, aligns=['l', 'c', 'c'], row_style=rst)
 bar2(s, 5.72, 'Finding', 'Simple linear baselines are strong → any model for this task should be reported next to them, '
                          'audio-only and dancer strength', size=14)
-foot(s, 'p: one-sided vs rule, battle bootstrap · CIs: 5000 (main rows) / 2000 (benchmark rows) battle bootstrap · '
-        'the test was fixed after seeing seed 0; seeds 1–2 only: 0.571, p = .069 · holdout rounds mostly have dancers seen in '
-        'training (2022: 109/111; Chengdu: 4 rounds with no seen dancer) · pose-code minus Swin MLAVL: +0.044 [−0.011, +0.098], '
-        'p = .12, not pre-registered, n 640 vs 637 · linear rows: single fit · within battle = two rounds of the same two '
-        'dancers (identity cannot help)', size=9, y=6.36, h=0.62)
+foot(s, 'p: one-sided vs rule, battle bootstrap; CIs 5000 (main) / 2000 (benchmark) · test fixed after seeing seed 0; '
+        'seeds 1–2 only: 0.571, p .069 · holdouts mostly have seen dancers (2022: 109/111; Chengdu: 4 rounds unseen) · '
+        'rounds: 640 (Swin, linear) vs 637 (pose codes: 3 rounds with a short turn lack 8 pose clips) · pose-code − Swin MLAVL '
+        '+0.044 [−0.011, +0.098], p .12, not pre-registered · strength: 416 rounds where both dancers have other-event results · '
+        'within battle: which of two rounds of the same two dancers has the larger margin (identity cannot help); judges split '
+        'in half agree only 0.562 on it, so ours at 0.562 does not mean judge level · linear rows: single fit', size=9, y=6.36, h=0.62)
 
 # ================================================================ 6. ablation
 s = S[5]; clear(s); title(s, 'Ablation')
@@ -442,21 +445,17 @@ for i in (8, 9):
     cst[(i, 0)] = dict(color=PAPER_TXT, bold=True)
 table(s, 0.44, 1.5, 9.0, rows, [1.75, 1.85, 1.65, 1.5, 2.45], row_h=0.41, size=11.5, aligns=['l', 'l', 'c', 'c', 'c'],
       row_style=rst, cell_style=cst)
-textbox(s, 0.44, 5.65, 9.0, 0.42, [(EXPL + ' ', {'b': True}),
-                                    ('Fis-V without music: TES drops in all 3 seeds (0.723 → 0.669), PCS unchanged · '
-                                     'breaking Execution within-battle order drops without audio (−0.066)', {})],
-        size=10.5, color=GRAY)
 panel(s, 9.6, 1.5, 3.29, 4.6, LIGHT)
 bullets(s, 9.65, 1.52, 3.2, 4.5, [
     ('h', 'What we learned'),
-    ('s', "MLAVL's music and text graph: no measurable effect on RG, Fis-V or breaking Technique accuracy (in our reproduction)"),
-    ('s', "RG: swapping in another video's codes removes the gain (p .005, passes Bonferroni; not pre-registered)"),
-    ('s', 'Breaking: above the rule, but seed spread (0.554–0.584) is as large as the effects → 3 seeds cannot tell what drives it'),
-], hsz=17, ssz=14, space=600)
+    ('s', 'Music and text graph: no measurable effect on RG, Fis-V or breaking Technique'),
+    ('s', "RG: another video's codes remove the gain (p .005)"),
+    ('s', 'Breaking: above the rule, but seed spread (0.554–0.584) is as large as the effects → cannot tell what drives it'),
+], hsz=17, ssz=15, space=600)
 foot(s, 'RG: paired t over 12 runs (4 apparatus × 3 seeds), Δ from unrounded means, Bonferroni .007 · RG 0.798 = Keypoint '
         'R-CNN pose; YOLO re-run (pre-registered): 0.799, +0.024 vs reproduction, p = .012 · Fis-V: paired t over 6 pairs, '
         'Bonferroni .025 · Breaking: 3-seed ensembles, 637 rounds, paired battle bootstrap; swap one-sided (primary), others '
-        'two-sided, Bonferroni .01, none pass · breaking "remove audio" from an earlier addendum whose main test failed · '
+        'two-sided, Bonferroni .01, none pass · RG swap not pre-registered · breaking "remove audio" from an earlier addendum whose main test failed · '
         'bold p = passes Bonferroni · red box = pre-registered primary test that failed', size=9, y=6.2, h=0.62)
 
 # ================================================================ 7. limits & next
@@ -465,33 +464,37 @@ lead(s, 'Technique is learnable from pose, the artistic criteria are not yet; ne
 panel(s, 0.44, 1.5, 7.6, 3.95, LIGHT)
 bullets(s, 0.5, 1.52, 7.5, 3.9, [
     ('h', 'Limits'),
-    ('s', 'Simple baselines are strong: linear Swin (0.591) and Swin + AST (0.595) are as high as our MLAVL (0.586), no significant difference'),
-    ('s', 'Dancer strength (0.661, n 416, outside the video) is higher than every video model; vs ours on the same 415 rounds +0.089 [exploratory]'),
-    ('s', 'Data: training on 25–55% of rounds drops 0.586 → 0.542 [exploratory]; this channel adds at most ~10% more'),
-    ('s', 'Pose on power moves: 11/20 frames seriously wrong (toprock 0/11) [exploratory, one expert]; fine-tuning helps on BRACE but is untested on WDSF'),
-    ('s', 'Swin + pose codes together fail on breaking (0.540, p = .31), though they helped RG (+0.024)'),
-], hsz=17, ssz=14, space=380)
+    ('s', 'Strong baselines: linear Swin + AST (0.595) and dancer strength (0.661, outside the video) are as high as ours (0.586) or higher'),
+    ('s', 'Little data: 25–55% of rounds drops 0.586 → 0.542; the official channel adds at most ~10% [exploratory]'),
+    ('s', 'Power-move pose: 11/20 frames seriously wrong [exploratory, one expert]'),
+], hsz=17, ssz=17, space=600)
 pf = s.shapes.add_picture('assets/clips/wdsf_p7_fail.jpg', Inches(8.25), Inches(1.5), Inches(4.64), Inches(1.305))
 textbox(s, 8.25, 2.82, 4.64, 0.45, "Power-move frame graded 'structure' wrong (H. Jung): off-the-shelf (left) vs fine-tuned (right), one example",
         size=10, color=GRAY)
 panel(s, 8.25, 3.3, 4.64, 2.15, OURS_FILL)
 bullets(s, 8.3, 3.32, 4.55, 2.1, [
     ('h', 'Next'),
-    ('s', 'Opponent conditioning (Duolando-style cross-attention): judges compare, so should the model'),
-    ('s', 'Bradley–Terry ranking of dancers (no anchor across battles)'),
-    ('s', 'Benchmark: rule, strength, judges, audio-only, linear next to every model (course feedback, paraphrased)'),
+    ('s', 'Opponent-aware model (Duolando-style cross-attention)'),
+    ('s', 'Bradley–Terry ranking of dancers'),
+    ('s', 'Benchmark: rule, strength, judges, audio-only and linear next to every model'),
 ], hsz=16, ssz=13, space=300)
 bar2(s, 5.55, 'Conclusion',
-     'Technique (0.586) and Execution (0.565) beat the rule; Vocabulary, Originality and Musicality do not, and judges agree on '
-     'Originality only 0.50 within a battle. Skating and RG declare their program in advance; breaking is improvised and judged '
-     'against the opponent, which we think makes it harder [interpretation, not tested]', h=0.8, size=13)
-foot(s, '415 rounds: 0.663 vs 0.574, rule 0.549 · unseen-dancer rounds: pose 0.600 vs Swin 0.451, n = 50 · Duolando: Siyao et al., '
-        'ICLR 2024 · power-move severity: H. Jung, 63 frames, levels defined after grading · Thank you', y=6.42, size=9)
+     'Technique (0.586) and Execution (0.565) beat the rule; the artistic criteria do not (judges agree on Originality only '
+     '0.50 within a battle). Breaking is improvised and judged against the opponent, which we think makes it harder '
+     '[interpretation, not tested]', h=0.8, size=13)
+foot(s, '415 rounds: 0.663 vs 0.574, rule 0.549 · Swin + pose codes on breaking: 0.540, p .31 (helped RG +0.024) · '
+        'unseen-dancer rounds: pose 0.600 vs Swin 0.451, n = 50 · Duolando: Siyao et al., ICLR 2024 · '
+        'power-move severity: H. Jung, 63 frames (toprock 0/11), levels defined after grading · Thank you', y=6.42, size=9)
 
 # speaker notes stay empty (the script is a separate document)
 for sl in prs.slides:
     if sl.has_notes_slide:
         sl.notes_slide.notes_text_frame.text = ''
 
+# 정현도 2026-11-30: latinLnBrk 1 -> 0 in presentation, slide master and notes master (English words are not split)
+for el in (prs.part._element, prs.slide_master.element, prs.notes_master.element):
+    for node in el.iter():
+        if node.get('latinLnBrk') == '1':
+            node.set('latinLnBrk', '0')
 prs.save(OUT)
 print('saved', OUT)
