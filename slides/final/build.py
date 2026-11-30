@@ -283,12 +283,12 @@ rows = [['', 'RG avg ρ', 'RG MSE', 'Fis-V avg ρ', 'TES ρ', 'PCS ρ', 'Fis-V M
 table(s, 0.44, 4.4, 7.55, rows, [2.45, 0.95, 0.85, 1.0, 0.8, 0.8, 0.95], row_h=0.38, size=13,
       aligns=['l'] + ['c'] * 6, row_style={1: dict(color=PAPER_TXT), 2: dict(bold=True, color=NAVY)})
 panel(s, 8.25, 1.5, 4.64, 4.0, LIGHT)
-causes = [('Same inputs', 'Same public features (PAMFN) as the authors → not the cause'),
-          ('Not regularisation', '96 regularisation runs (dropout, weight decay, input dropout, clip masking): none improved on the reproduction'),
-          ('Param count ≠ paper', 'Released code: 6.99M trainable params vs 3.82M in the paper (counting rule unknown)'),
-          ('Reporting', 'Paper does not state #runs or selection rule; our best single run Ribbon 0.842 (paper 0.866)')]
+causes = [('Same inputs', 'same public features (PAMFN) as the authors'),
+          ('Not regularisation', '96 runs (dropout, weight decay, input dropout, clip masking): none better'),
+          ('Param count ≠ paper', 'released code 6.99M vs 3.82M in the paper (counting rule unknown)'),
+          ('Reporting', '#runs and selection rule not stated; our best run Ribbon 0.842 (paper 0.866)')]
 bullets(s, 8.3, 1.52, 4.55, 3.95, [('h', 'What we know about the gap')] +
-        [('s', [(h_ + ': ', {'b': True}), (a_, {})]) for h_, a_ in causes], hsz=16, ssz=12.5, space=500)
+        [('s', [(h_ + ': ', {'b': True}), (a_, {})]) for h_, a_ in causes], hsz=17, ssz=14, space=700)
 bar2(s, 5.72, 'Comparison', 'Baseline from here on: our reproduction (RG 0.775 · Fis-V 0.788)')
 foot(s, 'Fisher-z means: RG 0.776, Fis-V 0.797 · RG: 4 apparatus, 200/50 videos each · Fis-V: 400/100 · '
         'paper: Xu et al., CVPR 2025')
@@ -340,8 +340,8 @@ s = S[3]; clear(s); title(s, 'Method')
 lead(s, 'MLAVL architecture unchanged, its appearance input replaced by Bailando-style pose codes')
 steps = [('WDSF battle video', '', 'w'),
          ('Turn detector (ours)', 'IoU 0.83 on unseen battles', 'o'),
-         ('YOLO11x-pose fine-tuned on BRACE manual keypoints (ours)', 'power moves on BRACE test frames, PCK@0.1: 0.23 → 0.46', 'o'),
-         ('Upper / lower body VQ-VAE (Bailando)', '512 codes each, 1 code = 0.4 s · replaces Video Swin input', 'b'),
+         ('YOLO11x-pose fine-tuned on BRACE (ours)', 'power moves, BRACE test PCK@0.1: 0.23 → 0.46', 'o'),
+         ('Upper / lower body VQ-VAE (Bailando)', '512 codes each, 1 code = 0.4 s; replaces Video Swin', 'b'),
          ('MLAVL', 'S²CE · MAG² (36 breaking move prompts (ours)) · AVCF (+ AST audio) · DPG', 'p'),
          ('d = s(BLUE) − s(RED)', 'pairwise output (ours)', 'o')]
 ws = [1.2, 1.7, 2.3, 2.05, 2.35, 1.6]
@@ -349,14 +349,14 @@ gap = 0.25
 x = 0.44
 for k, ((h_, l_, kind), w_) in enumerate(zip(steps, ws)):
     if kind == 'p':
-        lines = [h_, ('original authors (Xu et al.)', {'size': 11, 'b': False, 'c': 'F2F2F2'}),
-                 (l_, {'size': 11.5, 'b': False, 'c': 'FFFFFF'}), ('RED and BLUE turns, shared weights', {'size': 11, 'b': True, 'c': 'FFFFFF'})]
+        lines = [h_, ('original authors (Xu et al.)', {'size': 12, 'b': False, 'c': 'F2F2F2'}),
+                 (l_, {'size': 12, 'b': False, 'c': 'FFFFFF'}), ('RED and BLUE turns, shared weights', {'size': 12, 'b': True, 'c': 'FFFFFF'})]
         box(s, x, 1.65, w_, 2.0, lines, fill=NAVY, color='FFFFFF', size=15)
     elif kind == 'b':
-        lines = [(h_, {'size': 13}), ('', {'size': 4})] + [(l_, {'size': 11.5, 'b': False, 'c': BLUE})]
+        lines = [(h_, {'size': 13}), ('', {'size': 4})] + [(l_, {'size': 13, 'b': False, 'c': BLUE})]
         box(s, x, 1.65, w_, 2.0, lines, fill=LIGHT, color=NAVY, size=13)
     elif kind == 'o':
-        lines = [(h_, {'size': 13}), ('', {'size': 4})] + ([(l_, {'size': 11.5, 'b': False, 'c': BLUE})] if l_ else [])
+        lines = [(h_, {'size': 13}), ('', {'size': 4})] + ([(l_, {'size': 13, 'b': False, 'c': BLUE})] if l_ else [])
         box(s, x, 1.65, w_, 2.0, lines, fill=LIGHT, color=NAVY, size=13)
     else:
         box(s, x, 1.65, w_, 2.0, [h_.split(' ', 1)[0], (h_.split(' ', 1)[1], {'size': 13, 'b': True})],
@@ -375,7 +375,7 @@ bullets(s, 6.65, 3.82, 6.2, 1.93, [
     ('s', [('MLAVL', {'b': True}), (' (S²CE · MAG² · AVCF · DPG): Xu et al., CVPR 2025, unchanged', {})]),
     ('s', [('Upper / lower codebook', {'b': True}), (': Bailando design (Siyao et al., CVPR 2022)', {})]),
     ('s', [('Ours', {'b': True}), (': turn detector, YOLO fine-tune, 36 move prompts, pairwise output', {})]),
-], hsz=14, ssz=12, space=250)
+], hsz=16, ssz=14, space=450)
 bar2(s, 5.86, 'Why pose',
      'With Video Swin input, MLAVL (~7M params, ~480–570 training rounds per fold) likely over-fits (last-epoch runs) '
      '[exploratory]; inner-validation runs: 37–41% on rounds of unseen dancers (n 51) → likely relied on who the dancer is '
@@ -452,7 +452,7 @@ bullets(s, 9.65, 1.52, 3.2, 4.5, [
     ('s', "MLAVL's music and text graph: no measurable effect on RG, Fis-V or breaking Technique accuracy (in our reproduction)"),
     ('s', "RG: swapping in another video's codes removes the gain (p .005, passes Bonferroni; not pre-registered)"),
     ('s', 'Breaking: above the rule, but seed spread (0.554–0.584) is as large as the effects → 3 seeds cannot tell what drives it'),
-], hsz=16, ssz=13, space=500)
+], hsz=17, ssz=14, space=600)
 foot(s, 'RG: paired t over 12 runs (4 apparatus × 3 seeds), Δ from unrounded means, Bonferroni .007 · RG 0.798 = Keypoint '
         'R-CNN pose; YOLO re-run (pre-registered): 0.799, +0.024 vs reproduction, p = .012 · Fis-V: paired t over 6 pairs, '
         'Bonferroni .025 · Breaking: 3-seed ensembles, 637 rounds, paired battle bootstrap; swap one-sided (primary), others '
@@ -478,11 +478,11 @@ textbox(s, 8.25, 2.82, 4.64, 0.45, "Power-move frame graded 'structure' wrong (H
 panel(s, 8.25, 3.3, 4.64, 2.75, OURS_FILL)
 bullets(s, 8.3, 3.32, 4.55, 2.7, [
     ('h', 'Next'),
-    ('s', 'Opponent conditioning (Duolando-style cross-attention): judges compare, the model should too'),
-    ('s', 'Turn scores have no anchor across battles → Bradley–Terry ranking of dancers'),
-    ('s', "Benchmark: report rule, dancer strength, judges' agreement, audio-only and linear baselines next to every model "
-          '(course feedback, paraphrased: dance assessment as a benchmark)'),
-], hsz=16, ssz=12.5, space=300)
+    ('s', 'Opponent conditioning (Duolando-style cross-attention): judges compare, so should the model'),
+    ('s', 'Bradley–Terry ranking of dancers (turn scores have no anchor across battles)'),
+    ('s', "Benchmark: rule, strength, judges, audio-only and linear baselines next to every model "
+          '(course feedback, paraphrased)'),
+], hsz=17, ssz=14, space=450)
 foot(s, '415 rounds: 0.663 vs 0.574, rule 0.549 · Duolando: Siyao et al., ICLR 2024 · '
         'power-move severity: H. Jung, 63 frames, levels defined after grading · Thank you', y=6.2)
 
