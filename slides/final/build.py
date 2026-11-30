@@ -6,7 +6,8 @@
 Wording follows _workspace/final/05_deck_outline.md v3 (approved 2026-11-28); every number comes from
 _workspace/final/04_deck_results.md v3. Short slide titles + the outline's title sentence as the message line
 (midterm layout). Grey = MLAVL paper / original authors, green = ours. Speaker notes stay empty (script is a
-separate document). No breaking (WDSF / BRACE) video frames are embedded.
+separate document). 2026-11-30 (정현도): WDSF clips / frames with our pose overlay added on pp. 1, 3, 4, 7 for the
+in-class talk (research use; rendered by tools/battle/deck_media.py, files in assets/clips/wdsf_*).
 """
 import os
 import sys
@@ -253,7 +254,7 @@ find(s, 'TextBox 20').text_frame.paragraphs[0].runs[0].text = 'CVPR 2025'
 for k, txt in ((1, 'Builds on MLAVL (Xu et al., CVPR 2025) + Bailando (Siyao et al., CVPR 2022)'),
                (2, 'MLAVL: “Language-Guided Audio-Visual Learning for Long-Term Sports Assessment” · code: '
                    'github.com/XuHuangbiao/MLAVL · Bailando: “Dance Generation with Choreographic Memory” · '
-                   'clips: Fis-V, RG (research use)')):
+                   'clip: WDSF @breakingforgold, pose overlay ours (research use)')):
     tf = find(s, 'TextBox 16', k).text_frame
     tf.paragraphs[0].runs[0].text = txt
     for r in tf.paragraphs[0].runs[1:]:
@@ -265,7 +266,7 @@ t = s._element.find('p:timing', NS)
 if t is not None:
     s._element.remove(t)
 drop_unused_rels(s)
-videos(s, [('fisv154_pose', 7.0, 5.45, 2.3, 1.29), ('rg_ribbon010_pose', 9.45, 5.45, 2.3, 1.29)])
+videos(s, [('wdsf_p1_cover', 7.0, 5.32, 2.9, 1.63)])
 
 # ================================================================ 2. reproduction
 s = S[1]; clear(s); title(s, 'Reproduction')
@@ -295,18 +296,16 @@ foot(s, 'Fisher-z means: RG 0.776, Fis-V 0.797 · RG: 4 apparatus, 200/50 videos
 s = S[2]; clear(s); title(s, 'Task on Breaking')
 lead(s, 'Breaking has no absolute score: judges compare two dancers, so we define a round-comparison task', size=17)
 # left: one round -> judges' sliders -> margin
-box(s, 0.44, 1.62, 1.75, 0.62, ['RED turn', ('dances first', {'size': 11, 'b': False, 'c': 'FFFFFF'})],
-    fill='C0504D', color='FFFFFF', size=13)
-arr(s, 2.24, 1.77, w=0.32, h=0.3)
-box(s, 2.6, 1.62, 1.75, 0.62, ['BLUE turn', ('dances second', {'size': 11, 'b': False, 'c': 'FFFFFF'})],
-    fill='2F6EBA', color='FFFFFF', size=13)
-arr(s, 2.1, 2.3, w=0.32, h=0.3, d='d')
-panel(s, 0.44, 2.66, 3.91, 2.38, LIGHT)
-textbox(s, 0.5, 2.68, 3.8, 0.3, 'A panel of 5–9 judges, per criterion:', size=12, color=NAVY, bold=True)
+textbox(s, 0.44, 1.5, 1.9, 0.26, [('RED turn', {'c': 'C0504D', 'b': True}), (' · dances first', {})], size=11, color=NAVY)
+textbox(s, 2.45, 1.5, 1.9, 0.26, [('BLUE turn', {'c': '2F6EBA', 'b': True}), (' · dances second', {})], size=11, color=NAVY)
+textbox(s, 0.44, 2.86, 3.91, 0.3, [('This round: ', {'b': True}), ('7/7 judges → BLUE · Technique +4.2 · ours: BLUE ✓', {})],
+        size=10, color=NAVY)
+panel(s, 0.44, 3.18, 3.91, 2.38, LIGHT)
+textbox(s, 0.5, 3.2, 3.8, 0.3, 'A panel of 5–9 judges, per criterion:', size=12, color=NAVY, bold=True)
 crit = ['Technique', 'Vocabulary', 'Originality', 'Execution', 'Musicality']
 knobs = [0.66, 0.42, 0.55, 0.62, 0.35]
 for k, (c_, kn) in enumerate(zip(crit, knobs)):
-    yy = 3.02 + k * 0.36
+    yy = 3.54 + k * 0.36
     textbox(s, 0.5, yy - 0.04, 1.3, 0.3, c_, size=11.5, color=NAVY)
     textbox(s, 1.45, yy - 0.04, 0.78, 0.3, [('RED', {'c': 'C0504D', 'b': True})], size=9.5, align='r')
     ln = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(2.2), Inches(yy + 0.1), Inches(1.5), Inches(0.04))
@@ -314,7 +313,8 @@ for k, (c_, kn) in enumerate(zip(crit, knobs)):
     kb = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(2.2 + 1.5 * kn - 0.07), Inches(yy + 0.05), Inches(0.14), Inches(0.14))
     kb.fill.solid(); kb.fill.fore_color.rgb = RGBColor.from_string(NAVY); kb.line.fill.background(); kb.shadow.inherit = False
     textbox(s, 3.72, yy - 0.04, 0.6, 0.3, [('BLUE', {'c': '2F6EBA', 'b': True})], size=9.5)
-textbox(s, 0.5, 4.8, 3.8, 0.3, [('margin', {'b': True}), (" = judges' mean, + = BLUE", {})], size=12.5, color=NAVY, align='ctr')
+textbox(s, 0.5, 5.25, 3.8, 0.3, [('margin', {'b': True}), (" = judges' mean, + = BLUE", {})], size=12.5, color=NAVY, align='ctr')
+videos(s, [('wdsf_p3_red', 0.44, 1.78, 1.9, 1.07), ('wdsf_p3_blue', 2.45, 1.78, 1.9, 1.07)])
 # right: paper vs ours
 rows = [['', 'MLAVL (paper)', 'Breaking (ours)'],
         ['Unit', 'one performance', 'one round = RED turn + BLUE turn'],
@@ -331,7 +331,8 @@ table(s, 4.65, 1.62, 8.24, rows, [1.15, 2.3, 4.1], row_h=0.57, size=13.5, aligns
 bar2(s, 5.72, 'Why switch', 'Paper formulation (one turn → its score): 0.510–0.535 round accuracy, below the rule (0.544, total, 751 rounds)',
      size=14)
 foot(s, 'WDSF official results (5-criteria system, 2023–) + @breakingforgold videos: 270 battles, 652 rounds · '
-        'RED dances first in 48/48 hand-labelled rounds · 5 event-grouped folds, 95% CI by battle bootstrap')
+        'RED dances first in 48/48 hand-labelled rounds · 5 event-grouped folds, 95% CI by battle bootstrap · '
+        'clips: Brisbane 2026 quarter-final, M17 vs Hiro10, round 2 (research use)')
 
 # ================================================================ 4. method
 s = S[3]; clear(s); title(s, 'Method')
@@ -362,30 +363,22 @@ for k, ((h_, l_, kind), w_) in enumerate(zip(steps, ws)):
     if k < len(steps) - 1:
         arr(s, x + w_ + 0.02, 2.5, w=gap - 0.04, h=0.3)
     x += w_ + gap
-# pairwise mini diagram
-textbox(s, 0.44, 3.85, 6.0, 0.3, 'Pairwise use of one MLAVL (shared weights)', size=14, color=NAVY, bold=True)
-for k, (who, col) in enumerate((('RED turn codes + audio', 'C0504D'), ('BLUE turn codes + audio', '2F6EBA'))):
-    yy = 4.25 + k * 0.6
-    box(s, 0.44, yy, 2.4, 0.48, [(who, {'size': 12, 'b': True, 'c': 'FFFFFF'})], fill=col, size=12)
-    arr(s, 2.88, yy + 0.1, w=0.3, h=0.28)
-    box(s, 3.22, yy, 1.3, 0.48, [('MLAVL', {'size': 12.5, 'b': True, 'c': 'FFFFFF'})], fill='8C959F', size=12)
-    arr(s, 4.56, yy + 0.1, w=0.3, h=0.28)
-    textbox(s, 4.85, yy + 0.06, 0.85, 0.35, ['s(RED)', 's(BLUE)'][k], size=13, color=NAVY, bold=True)
-arr(s, 5.62, 4.58, w=0.34, h=0.28)
-box(s, 6.0, 4.42, 2.05, 0.6, ['d = s(BLUE) − s(RED)'], fill=OURS_FILL, line=OURS_LINE, color=OURS_TXT, size=12)
-textbox(s, 6.0, 5.03, 2.3, 0.3, 'fit to the judges\' margin', size=11, color=OURS_TXT, align='ctr')
+# pose comparison clip (replaces the pairwise mini diagram; the pipeline already shows the shared-weight pair)
+textbox(s, 0.44, 3.8, 7.8, 0.3, [('Power move, same frames: ', {'b': True}),
+        ('off-the-shelf (left) vs fine-tuned on BRACE (right) · WDSF example, not measured', {})], size=11.5, color=NAVY)
+videos(s, [('wdsf_p4_compare', 0.44, 4.12, 5.87, 1.65)])
 # legend
 panel(s, 8.45, 3.88, 4.44, 1.62, LIGHT)
 legend_chip(s, 8.6, 3.96, '8C959F', 'grey = MLAVL (Xu et al., CVPR 2025)')
 legend_chip(s, 8.6, 4.33, OURS_FILL, 'green = ours', line=OURS_LINE)
 legend_chip(s, 8.6, 4.7, BAIL_FILL, 'yellow = codebook design: Bailando (Siyao et al., CVPR 2022)', line=BAIL_LINE)
 legend_chip(s, 8.6, 5.12, 'FFFFFF', 'dashed = input data', line='9AA5B1', dash=True)
-bar2(s, 5.62, 'Why pose',
+bar2(s, 5.86, 'Why pose',
      'With Video Swin input, MLAVL (~7M params, ~480–570 training rounds per fold) likely over-fits (last-epoch runs) '
      '[exploratory]; inner-validation runs: 37–41% on rounds of unseen dancers (n 51) → likely relied on who the dancer is '
-     '[exploratory]', h=0.78, size=13)
+     '[exploratory]', h=0.6, size=11.5)
 foot(s, 'Loss: 10·MSE on the margin + MLAVL triplet / CE terms · BRACE: Moltisanti et al., ECCV 2022 (S-Lab License 1.0) · '
-        'PCK: closest detection to the ground truth; not measured on WDSF', y=6.47)
+        'PCK: closest detection to the ground truth; not measured on WDSF', y=6.5)
 
 # ================================================================ 5. main results + benchmark
 s = S[4]; clear(s); title(s, 'Main Results & Benchmark')
@@ -475,15 +468,18 @@ bullets(s, 0.5, 1.52, 7.5, 4.5, [
     ('s', 'Pose on power moves: 11/20 frames seriously wrong (toprock 0/11) [exploratory, one expert]; fine-tuning helps on BRACE but is untested on WDSF'),
     ('s', 'Swin + pose codes together fail on breaking (0.540, p = .31), though they helped RG (+0.024); on rounds of two unseen dancers: pose 0.600 vs Swin 0.451 [exploratory, n = 50]'),
     ('s', "Vocabulary, Originality, Musicality: not above the rule; judges' within-battle agreement on Originality is 0.50"),
-], hsz=18, ssz=15, space=500)
-panel(s, 8.25, 1.5, 4.64, 4.55, OURS_FILL)
-bullets(s, 8.3, 1.52, 4.55, 4.5, [
+], hsz=18, ssz=14.5, space=450)
+pf = s.shapes.add_picture('assets/clips/wdsf_p7_fail.jpg', Inches(8.25), Inches(1.5), Inches(4.64), Inches(1.305))
+textbox(s, 8.25, 2.82, 4.64, 0.45, "Power-move frame graded 'structure' wrong (H. Jung): off-the-shelf (left) vs fine-tuned (right), one example",
+        size=10, color=GRAY)
+panel(s, 8.25, 3.3, 4.64, 2.75, OURS_FILL)
+bullets(s, 8.3, 3.32, 4.55, 2.7, [
     ('h', 'Next'),
     ('s', 'Opponent conditioning (Duolando-style cross-attention): judges compare, the model should too'),
     ('s', 'Turn scores have no anchor across battles → Bradley–Terry ranking of dancers'),
     ('s', "Benchmark: report rule, dancer strength, judges' agreement, audio-only and linear baselines next to every model "
           '(course feedback, paraphrased: dance assessment as a benchmark)'),
-], hsz=18, ssz=15, space=700)
+], hsz=16, ssz=12.5, space=300)
 foot(s, '415 rounds: 0.663 vs 0.574, rule 0.549 · Duolando: Siyao et al., ICLR 2024 · '
         'power-move severity: H. Jung, 63 frames, levels defined after grading · Thank you', y=6.2)
 
