@@ -329,11 +329,11 @@ for i in range(1, 6):
     cs[(i, 2)] = dict(color=NAVY)
     cs[(i, 0)] = dict(bold=True, color=NAVY)
 table(s, 4.65, 1.62, 8.24, rows, [1.15, 2.3, 4.1], row_h=0.57, size=13.5, aligns=['l', 'l', 'l'], cell_style=cs)
-bar2(s, 5.72, 'Why switch', 'Paper formulation (one turn → its score): 0.510–0.535 round accuracy, below the rule (0.544, total, 751 rounds)',
+bar2(s, 5.72, 'Why switch', 'Paper formulation (one turn → its score): 0.510–0.535 round accuracy, below the rule (0.543, total, 751 rounds)',
      size=14)
 foot(s, 'WDSF official results (5-criteria system, 2023–) + @breakingforgold videos: 270 battles, 652 rounds; 640 used '
         '(5 without detected turns, 6 with a turn under 8 clips, 1 tie) · Why switch: total score, 751 rounds = these 640 + '
-        '111 rounds of 2022 events (6-criteria system); the BLUE rule is 0.523 on Technique, 0.544 on the total · '
+        '111 rounds of 2022 events (6-criteria system); the BLUE rule is 0.523 on Technique, 0.543 on the total · '
         'RED dances first in 48/48 hand-labelled rounds · 5 event-grouped folds · clips: Brisbane 2026 QF, M17 vs Hiro10, '
         'round 2 (research use)', size=9, y=6.36, h=0.62)
 

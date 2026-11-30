@@ -530,6 +530,10 @@ second-dancer rule (54.4%), MSE above the zero predictor, and folds swing from 3
 Shanghai Asian). The information is there, though: the antisymmetric probe on the difference of the two turns of a round
 reaches 59.5% (Technique, margin rho 0.30). Next: pairwise MLAVL (shared weights, loss on the round margin), `ours/train_wdsf_pair.py`.
 
+Correction (2026-11-30, final deck audit): recomputed on the 751 total-score rounds (`logs/wdsf/pair_total_s0/predictions.csv`),
+the blue rule is **0.543** (408 / 751), not 54.4%; 0.544 is the total-score rule on the 640 five-criteria rounds. The reading is
+unchanged (51–53.5% is below either value). The final deck uses 0.543.
+
 ### Pairwise (comparative) formulation and strict evaluation (2026-10-20)
 
 Decision (정현도): "비교형으로 바꿔보자, 단 결과가 확실해야 해". Strict evaluation `ours/eval_pair.py`: round accuracy with a 95%
