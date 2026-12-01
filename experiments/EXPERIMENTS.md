@@ -1434,3 +1434,26 @@ on skating, where the jumps and spins are timed to the music, but the 6-pair tes
   model vs rule p .27 on this subset.
 - Vocabulary: all confirmed breaking runs (`vq2_ft_*`, `m1_*`, `na_vq2_ft_*`) used `ours/vocab/action-label_BREAKING_draft0.csv`
   (code default since 4ba5075), not the final list `action-label_BREAKING.csv` (different wording in all 90 rows, 36 moves each).
+
+## Follow-up 2026-12-01 — plan `experiments/PLAN_followup_1201.md` (after the deck; deck unchanged)
+
+`scripts/followup_1201.sh`, commit 7d5d530, 24 runs (`vq2_ft` s3–9, `m1_swap` s3–9, `pc2_ft` s0–9), GPUs 0/1/3 three per GPU
+(GPUs 0/1 shared with other users), 2026-12-01 19:39–21:17, evaluation done 21:20. No crash, no rerun. Technique, 637 rounds,
+268 battles, battle bootstrap 5000. Log `logs/final/followup_1201.log`, `logs/final/followup_1201_eval.json` (server).
+
+| test | result | verdict |
+| --- | --- | --- |
+| F1 · `vq2_ft` seeds 3–9 ensemble vs blue rule (one-sided) | 0.562 [0.521, 0.603] vs 0.523, p .103 (vs 50%: p .0008) | **FAILED** |
+| F2 · 10-seed base − swap (one-sided) | base 0.554, swap 0.562, −0.008 [−0.056, +0.042], p .644 | **FAILED** |
+| F3 · 10-seed base − `pc2_ft` (two-sided) | base 0.554, continuous 0.571, −0.017 [−0.051, +0.016], p .345 | no measurable difference → codebook not needed (as on RG) |
+
+- Single seeds 3–9 of `vq2_ft`: .575 .553 .562 .557 .559 .532 .554 (all above the rule .523, none tested alone).
+  Swap seeds 0–9: .560 .542 .545 .549 .553 .535 .526 .527 .543 .549. `pc2_ft` seeds 0–9: .593 .590 .564 .575 .523 .568 .581 .573 .553 .575.
+- Reference (no test): `vq2_ft` 10-seed ensemble vs rule 0.554, p .153; `pc2_ft` 10-seed vs rule 0.571, p .060.
+  Hand-labelled turns (45 rounds) 0.733–0.756 vs rule 0.644, p .13–.17. Both athletes unseen (50 rounds) 0.58–0.62, p .29–.40.
+- Reading: the deck's Technique 0.586 (seeds 0–2 ensemble, p .025) does **not** replicate on seeds never seen when the test
+  was fixed. Every model is above 50% (p < .005) but the margin over the blue rule (+3–5 points) is within seed and
+  bootstrap noise at 637 rounds. The swap result stays: the breaking model's use of the athlete's own motion cannot be
+  shown, now with 10 seeds. Continuous pose statistics do as well as the codebook (as on RG, 0.801 vs 0.798).
+- The deck's p. 5 claim ("Technique beats the rule") rests on seeds 0–2 only and is reported with this caveat in the
+  talk notes; the original verdicts are not changed.
