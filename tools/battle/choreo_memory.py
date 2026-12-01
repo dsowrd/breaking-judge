@@ -256,11 +256,47 @@ def encode(a):
     print(len(ids), 'videos encoded')
 
 
+def cont(a):
+    """Follow-up 2026-12-01 (experiments/PLAN_followup_1201.md, test F3): the same pose without the codebook.
+    pc{TAG}/{vid}.npz: pose (T, 108) = mean / std / mean |change| of the 36 body-part channels (upper 22 + lower 14, as
+    fed to the VQ-VAEs) over the valid 10 Hz steps of the codes whose centre falls in the clip (RG posecont design);
+    has_pose copied from vq{TAG} so the clips and rounds are the same as the code input."""
+    out = f'{F}/pc{TAG}'
+    os.makedirs(out, exist_ok=True)
+    ids = sorted(f[:-4] for f in os.listdir(f'{F}/{VQD}') if f.endswith('.npz'))
+    for vid in ids:
+        z = np.load(f'{F}/{POSE}/{vid}.npz')
+        q = np.load(f'{F}/{VQD}/{vid}.npz')
+        up, low = body_parts(z['rel'], z['root'])
+        n = (len(up) // DOWN) * DOWN
+        P = np.concatenate([up, low], 1)[:n]
+        V = np.abs(np.diff(P, axis=0, prepend=P[:1]))
+        ok = z['ok'][:n]
+        step_code = np.arange(n) // DOWN
+        code_t, code_ok = q['code_t'], q['code_ok']
+        c = np.load(f'{F}/clips_pamfn/{vid}.npz')
+        fps, L = float(c['fps']), float(c['clip_len'])
+        s0 = c['clip_start_frame'] / fps
+        feat = np.zeros((len(s0), 108), np.float32)
+        has = q['has_pose'].copy()
+        for t in range(len(s0)):
+            if not has[t]:
+                continue
+            mk = (code_t >= s0[t]) & (code_t < s0[t] + L / fps) & code_ok
+            st = mk[step_code] & ok
+            if st.sum() == 0:
+                has[t] = 0
+                continue
+            feat[t] = np.concatenate([P[st].mean(0), P[st].std(0), V[st].mean(0)])
+        np.savez(f'{out}/{vid}.npz', pose=feat, has_pose=has)
+    print(len(ids), 'videos ->', out)
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('cmd', choices=['extract', 'train', 'encode'])
+    p.add_argument('cmd', choices=['extract', 'train', 'encode', 'cont'])
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--steps', type=int, default=20000)
     p.add_argument('--batch', type=int, default=256)
     a = p.parse_args()
-    {'extract': extract, 'train': train, 'encode': encode}[a.cmd](a)
+    {'extract': extract, 'train': train, 'encode': encode, 'cont': cont}[a.cmd](a)

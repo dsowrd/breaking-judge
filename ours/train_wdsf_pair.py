@@ -300,7 +300,7 @@ if __name__ == '__main__':
     p.add_argument('--alpha_ce', type=float, default=0.1)
     p.add_argument('--w_aux', type=float, default=1.0)
     p.add_argument('--wd', type=float, default=1e-4)
-    p.add_argument('--feat', default='pamfn', choices=['pamfn', 'pose', 'vq', 'vqpose', 'vq2', 'vq2_ft', 'swin_vq2_ft'])
+    p.add_argument('--feat', default='pamfn', choices=['pamfn', 'pose', 'vq', 'vqpose', 'vq2', 'vq2_ft', 'swin_vq2_ft', 'pc2_ft'])
     p.add_argument('--eval_epochs', default='5,10,20,30,40')
     p.add_argument('--no_audio', action='store_true', help='zero audio input')
     p.add_argument('--within', default='none', choices=['none', 'only', 'mix'], help='train on differences between rounds of one battle')

@@ -19,8 +19,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 KEY = ['competition', 'battle_id', 'round']
 
 
+SEEDS = (0, 1, 2)
+
+
 def runs(prefix):
-    return [os.path.join(ROOT, 'logs/wdsf', f'{prefix}_s{s}', 'predictions.csv') for s in (0, 1, 2)]
+    return [os.path.join(ROOT, 'logs/wdsf', f'{prefix}_s{s}', 'predictions.csv') for s in SEEDS]
 
 
 def ens(prefix):
@@ -32,6 +35,8 @@ def ens(prefix):
 
 
 def main(a):
+    global SEEDS
+    SEEDS = tuple(a.seeds)
     base, base_seeds = ens(a.base)
     res = {}
     for ab in a.abl:
@@ -66,4 +71,5 @@ if __name__ == '__main__':
     p.add_argument('--base', required=True)
     p.add_argument('--abl', nargs='+', required=True)
     p.add_argument('--out', default='m1_eval.json')
+    p.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2], help='follow-up 1201: 10-seed ensembles')
     main(p.parse_args())
