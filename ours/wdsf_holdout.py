@@ -29,13 +29,16 @@ from types import SimpleNamespace  # noqa: E402
 D = '/data/mlavl/datasets/wdsf'
 OUT = 'logs/wdsf'
 Y26 = ('/data/mlavl/datasets/wdsf_y26', '/data/mlavl/features/WDSF_Y26')
+H3 = ('/data/mlavl/datasets/wdsf_h3', '/data/mlavl/features/WDSF_H3')   # Hong Kong + Paris 2026 (experiments/PLAN_ext_1208.md)
+ROOTS = {'y26': Y26, 'h3': H3}
+PREFIX = {'2022': 'hold', 'y26': 'hold26', 'h3': 'hold3'}
 KEY = ['competition', 'battle_id', 'round']
 
 
 def data(feat, target, holdout='2022'):
     stats = {}
     tr = [p for p in pairs(build_rows(target, feat=feat, stats=stats)) if p['margin'] != 0]
-    kw = dict(system='6crit') if holdout == '2022' else dict(roots=Y26)
+    kw = dict(system='6crit') if holdout == '2022' else dict(roots=ROOTS[holdout])
     hold = [p for p in pairs(build_rows(target, feat=feat, stats=stats, **kw)) if p['margin'] != 0]
     assert not {p['key'] for p in tr} & {p['key'] for p in hold}
     return tr, hold
@@ -107,7 +110,10 @@ def outside_training(df, feat, target, holdout):
     js = pd.read_csv(f'{D}/wdsf_judge_scores.csv').drop_duplicates(KEY)
     tk = pd.DataFrame([p['key'] for p in P], columns=KEY).merge(js, on=KEY)
     seen = set(tk.blue_id) | set(tk.red_id)
+    if holdout in ROOTS:        # the holdout's own score table (H3 is not in the main one)
+        js = pd.read_csv(f'{ROOTS[holdout][0]}/wdsf_judge_scores.csv').drop_duplicates(KEY)
     d = df.merge(js[KEY + ['blue_id', 'red_id']], on=KEY, how='left')
+    assert d.blue_id.notna().all()
     return df[~(d.blue_id.isin(seen) | d.red_id.isin(seen)).values].reset_index(drop=True)
 
 
@@ -121,7 +127,7 @@ def show(name, df):
 
 
 def evaluate(feats, target, holdout, pre=None):
-    pre = pre or ('hold' if holdout == '2022' else 'hold26')
+    pre = pre or PREFIX[holdout]
     os.chdir(ROOT)
     res = {}
     for F in feats:
@@ -155,7 +161,7 @@ if __name__ == '__main__':
     p.add_argument('--name')
     p.add_argument('--feat', default='vq2_ft')
     p.add_argument('--target', default='Technique')
-    p.add_argument('--holdout', default='2022', choices=['2022', 'y26'])
+    p.add_argument('--holdout', default='2022', choices=['2022', 'y26', 'h3'])
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--no_audio', action='store_true', help='zero audio input')
     p.add_argument('--within', default='none', choices=['none', 'only', 'mix'], help='train on differences between rounds of one battle')
