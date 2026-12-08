@@ -10,7 +10,8 @@ preference for a letter or for the clip shown first cancels. `pred` > 0 = blue b
 `margin` (judges' mean slider towards blue) in every predictions.csv of this repository.
 
 Clips: each turn without its first and last TRIM seconds (the cut is where the broadcast shows the scoreboard), re-encoded
-once to 448x256 at N frames over the turn (`/data/mlavl/cache/vlm_clips/<set>/`), read back as exactly N frames.
+once to 448x256 at N frames over the turn (`/data/mlavl/cache/vlm_clips/<set>/`), decoded with PyAV and given to the model
+as a frame list with the clip's true frame rate (the helper library's own video reader does not work with this torchvision).
 
     CUDA_VISIBLE_DEVICES=0 $VLM_PY -I tools/battle/vlm_judge.py run --set wdsf --name q3vl8b --shard 0 --nshards 3
     $VLM_PY -I tools/battle/vlm_judge.py collect --set wdsf --name q3vl8b      # logs/vlm/<name>_<set>_<criterion>/predictions.csv
@@ -93,6 +94,14 @@ def clip(name, video_id, start, end, n):
     return out
 
 
+def frames(path):
+    """All frames of a cached clip as PIL images, and its frame rate (frames per second of the turn)."""
+    import av
+    with av.open(path) as c:
+        st = c.streams.video[0]
+        return [f.to_image() for f in c.decode(st)], float(st.average_rate)
+
+
 class Judge:
     def __init__(self, model_id, n):
         import torch
@@ -108,7 +117,7 @@ class Judge:
     def ask(self, clip_a, clip_b, crit):
         """Logit('A') - logit('B') for the first answer token."""
         from qwen_vl_utils import process_vision_info
-        vid = lambda p: {'type': 'video', 'video': p, 'nframes': self.n, 'resized_height': 256, 'resized_width': 448}
+        vid = lambda p: dict(zip(('video', 'sample_fps'), frames(p)), type='video', resized_height=256, resized_width=448)
         msg = [{'role': 'system', 'content': [{'type': 'text', 'text': SYSTEM}]},
                {'role': 'user', 'content': [{'type': 'text', 'text': QUESTION[0]}, vid(clip_a),
                                             {'type': 'text', 'text': QUESTION[1]}, vid(clip_b),
@@ -121,8 +130,14 @@ class Judge:
             kw = dict(kw, video_metadata=meta)
         inp = self.proc(text=[text], images=images, videos=videos, do_resize=False, return_tensors='pt', **kw).to(self.model.device)
         with self.torch.no_grad():
-            lg = self.model(**inp).logits[0, -1].float()
-        return float(lg[self.ia] - lg[self.ib]), int(inp['input_ids'].shape[1])
+            o = self.model(**inp, output_hidden_states=True)
+            # the bf16 logits come in steps of 0.25 (ties); redo the last projection for the two letters in float32
+            h = o.hidden_states[-1][0, -1].float()
+            w = self.model.get_output_embeddings().weight
+            d = float(h @ (w[self.ia].float() - w[self.ib].float()).to(h.device))
+            d16 = float(o.logits[0, -1, self.ia].float() - o.logits[0, -1, self.ib].float())
+        assert abs(d - d16) < 0.5, (d, d16)       # same quantity, finer precision
+        return d, int(inp['input_ids'].shape[1])
 
     def patch(self):
         return getattr(getattr(self.proc, 'image_processor', None), 'patch_size', 14)
@@ -138,14 +153,14 @@ def run(a):
     allr = allr.iloc[a.shard::a.nshards]
     out = f'{OUT}/{a.name}_{a.set}/raw_{a.shard}of{a.nshards}.csv'
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    done = set()
-    if os.path.exists(out):
+    done, new = set(), not (os.path.exists(out) and os.path.getsize(out) > 0)
+    if not new:
         done = set(map(tuple, pd.read_csv(out)[KEY + ['criterion']].astype(str).values))
     print(f'{a.set}: {len(allr)} rounds in shard {a.shard}/{a.nshards}, criteria {list(tabs)}, {len(done)} answers done', flush=True)
     J = Judge(a.model, a.frames)
     has = {t: set(map(tuple, d[KEY].astype(str).values)) for t, d in tabs.items()}
     f = open(out, 'a')
-    if not done:
+    if new:
         f.write(','.join(KEY + ['criterion', 'blueA', 'blueB', 'n_tokens']) + '\n')
     for i, r in enumerate(allr.itertuples()):
         k = (r.competition, r.battle_id, str(r.round))
@@ -159,7 +174,7 @@ def run(a):
         for t in todo:
             la, n1 = J.ask(cb, cr, t)        # blue shown as A: A - B = blue - red
             lb, _ = J.ask(cr, cb, t)         # blue shown as B: A - B = red - blue
-            f.write(f'{r.competition},{r.battle_id},{r.round},{t},{la:.4f},{lb:.4f},{n1}\n')
+            f.write(f'{r.competition},{r.battle_id},{r.round},{t},{la:.5f},{lb:.5f},{n1}\n')
         f.flush()
         if i % 20 == 0:
             print(f'{i}/{len(allr)} {r.video_id} round {r.round} tokens {n1}', flush=True)

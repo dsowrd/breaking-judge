@@ -36,6 +36,13 @@ scraped for 2026-10 … 2026-12 (`/data/mlavl/datasets/wdsf_1208`, 8 competition
 - The prompt is written once and not tuned. Mechanics pilot only (does it run, tokens, speed): 4 rounds of the 2022
   events (`--set wdsf22 --limit 4`), accuracy not computed. If the pilot forces a change of prompt or frame count for
   technical reasons (memory, API), the change is written here before the scored run.
+- Pilot done 2026-12-08 (4 rounds, `total` only, raw logits looked at, accuracy not computed, outputs deleted).
+  Technical changes it forced, none to the prompt, frames or sets: (1) the clips are decoded with PyAV and passed as a
+  frame list (the helper library's video reader fails with the installed torchvision); (2) the last projection for
+  the two letters is redone in float32 because bf16 logits come in steps of 0.25 and would tie (checked equal within
+  0.5 on every query); (3) environment: `/data/mlavl/envs/vlm`, torch 2.15.0+cu132, transformers 5.27.0,
+  `USE_HUB_KERNELS=0`. About 4,000 input tokens and 1.5 s per query; the main set is about 7,700 queries.
+  The four pilot rounds showed a strong preference for the letter A, which is what the two-order average removes.
 - Questions: Technique, Execution, Vocabulary, Originality, Musicality, Overall (`total`).
 - Sets: main (5-slider events, the 640-round set), 2022 events (`total` only), Chengdu 2026 youth holdout, H3.
 
